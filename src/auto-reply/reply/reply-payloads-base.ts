@@ -31,19 +31,25 @@ function resolveReplyThreadingForPayload(params: {
 }): ReplyPayload {
   const implicitReplyToId = normalizeOptionalString(params.implicitReplyToId);
   const currentMessageId = normalizeOptionalString(params.currentMessageId);
-  const allowImplicitReplyToCurrentMessage = resolveImplicitCurrentMessageReplyAllowance(
-    params.replyToMode,
-    params.replyThreading,
-  );
-
-  let resolved: ReplyPayload =
-    params.payload.replyToId ||
-    params.payload.replyToCurrent === false ||
-    !implicitReplyToId ||
-    !allowImplicitReplyToCurrentMessage
+  const normalizedReplyToId =
+    typeof params.payload.replyToId === "string"
+      ? normalizeOptionalString(params.payload.replyToId)
+      : params.payload.replyToId;
+  const normalizedPayload =
+    normalizedReplyToId === params.payload.replyToId
       ? params.payload
-      : { ...params.payload, replyToId: implicitReplyToId };
+      : { ...params.payload, replyToId: normalizedReplyToId };
 
+  const hasExplicitReplyToId = normalizedReplyToId !== undefined;
+
+  // 1) Apply implicit reply threading first (replyToMode will strip later if needed).
+  // Treat replyToId=null as an explicit "do not reply" signal (do not override).
+  let resolved: ReplyPayload =
+    hasExplicitReplyToId || normalizedPayload.replyToCurrent === false || !implicitReplyToId
+      ? normalizedPayload
+      : { ...normalizedPayload, replyToId: implicitReplyToId };
+
+  // 2) Parse explicit reply tags from text (if present) and clean them.
   if (typeof resolved.text === "string" && resolved.text.includes("[[")) {
     const { cleaned, replyToId, replyToCurrent, hasTag } = extractReplyToTag(
       resolved.text,
@@ -58,7 +64,9 @@ function resolveReplyThreadingForPayload(params: {
     };
   }
 
-  if (resolved.replyToCurrent && !resolved.replyToId && currentMessageId) {
+  // 3) If replyToCurrent was set out-of-band (e.g. tags already stripped upstream),
+  // ensure replyToId is set to the current message id when available.
+  if (resolved.replyToCurrent && resolved.replyToId === undefined && currentMessageId) {
     resolved = {
       ...resolved,
       replyToId: currentMessageId,
