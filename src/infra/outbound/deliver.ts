@@ -30,6 +30,7 @@ import type { OutboundMediaAccess } from "../../media/load-options.js";
 import { resolveAgentScopedOutboundMediaAccess } from "../../media/read-capability.js";
 import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { formatErrorMessage } from "../errors.js";
+import { isSignalGroupTarget, resolveSignalQuoteMetadata } from "../../../extensions/signal/src/reply-quote.js";
 import { throwIfAborted } from "./abort.js";
 import { ackDelivery, enqueueDelivery, failDelivery } from "./delivery-queue.js";
 import type { OutboundIdentity } from "./identity.js";
@@ -613,6 +614,9 @@ async function deliverOutboundPayloadsCore(
     ? handler.resolveEffectiveTextChunkLimit(configuredTextLimit)
     : configuredTextLimit;
   const chunkMode = handler.chunker ? resolveChunkMode(cfg, channel, accountId) : "length";
+  const isSignalChannel = channel === "signal";
+  const signalIsGroupTarget = isSignalChannel && isSignalGroupTarget(to);
+
   const sendTextChunks = async (
     text: string,
     overrides?: {
@@ -680,11 +684,29 @@ async function deliverOutboundPayloadsCore(
     );
   }
   let replyConsumed = false;
+  const shouldConsumeReplyAfterSend = (replyTo: string | undefined) => {
+    if (!replyTo) {
+      return false;
+    }
+    if (!isSignalChannel) {
+      return true;
+    }
+    // Signal silently drops malformed quote timestamps and group quotes without a
+    // quote-author, so only consume inherited reply state when the send can carry
+    // quote metadata on the wire.
+    return (
+      resolveSignalQuoteMetadata({
+        replyToId: replyTo,
+        quoteAuthor: params.quoteAuthor,
+        isGroup: signalIsGroupTarget,
+      }).quoteTimestamp !== undefined
+    );
+  };
   const markReplyConsumedIfSendSucceeded = (
     replyTo: string | undefined,
     resultCountBeforeSend: number,
   ) => {
-    if (replyTo && results.length > resultCountBeforeSend) {
+    if (shouldConsumeReplyAfterSend(replyTo) && results.length > resultCountBeforeSend) {
       replyConsumed = true;
     }
   };
@@ -696,7 +718,10 @@ async function deliverOutboundPayloadsCore(
     const resultCountBeforeSend = results.length;
     try {
       const value = await send();
-      if (replyTo && (sent?.(value) ?? results.length > resultCountBeforeSend)) {
+      if (
+        shouldConsumeReplyAfterSend(replyTo) &&
+        (sent?.(value) ?? results.length > resultCountBeforeSend)
+      ) {
         replyConsumed = true;
       }
       return value;
