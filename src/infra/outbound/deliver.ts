@@ -3,6 +3,15 @@ import {
   sendMediaWithLeadingCaption,
 } from "openclaw/plugin-sdk/reply-payload";
 import {
+  markdownToSignalTextChunks,
+  type SignalTextStyleRange,
+} from "../../../extensions/signal/src/format.js";
+import {
+  isSignalGroupTarget,
+  resolveSignalQuoteMetadata,
+} from "../../../extensions/signal/src/reply-quote.js";
+import { sendMessageSignal } from "../../../extensions/signal/src/send.js";
+import {
   chunkByParagraph,
   chunkMarkdownTextWithMode,
   resolveChunkMode,
@@ -40,6 +49,7 @@ import { normalizeReplyPayloadsForDelivery } from "./payloads.js";
 import { resolveOutboundSendDep, type OutboundSendDeps } from "./send-deps.js";
 import type { OutboundSessionContext } from "./session-context.js";
 import type { OutboundChannel } from "./targets.js";
+
 
 
 export type { NormalizedOutboundPayload } from "./payloads.js";
