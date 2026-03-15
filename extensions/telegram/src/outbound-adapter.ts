@@ -14,6 +14,7 @@ import {
   sendPayloadMediaSequenceOrFallback,
 } from "openclaw/plugin-sdk/reply-payload";
 import type { ReplyPayload } from "openclaw/plugin-sdk/reply-runtime";
+import { markReplyApplied } from "../../../src/infra/outbound/reply-applied.js";
 import type { TelegramInlineButtons } from "./button-types.js";
 import { resolveTelegramInlineButtons } from "./button-types.js";
 import { markdownToTelegramHtmlChunks } from "./format.js";
@@ -24,14 +25,14 @@ export const TELEGRAM_TEXT_CHUNK_LIMIT = 4000;
 type TelegramSendFn = typeof import("./send.js").sendMessageTelegram;
 type TelegramSendOpts = Parameters<TelegramSendFn>[2];
 
-let telegramSendModulePromise: Promise<typeof import("./send.js")> | undefined;
-
-async function loadTelegramSendModule() {
-  telegramSendModulePromise ??= import("./send.js");
-  return await telegramSendModulePromise;
+function attachReplyAppliedMarker<T extends object>(
+  result: T,
+  baseOpts: { replyToMessageId?: number },
+) {
+  return markReplyApplied(result, baseOpts.replyToMessageId !== undefined);
 }
 
-async function resolveTelegramSendContext(params: {
+function resolveTelegramSendContext(params: {
   cfg: NonNullable<TelegramSendOpts>["cfg"];
   deps?: OutboundSendDeps;
   accountId?: string | null;
@@ -141,9 +142,10 @@ export const telegramOutbound: ChannelOutboundAdapter = {
         threadId,
         gatewayClientScopes,
       });
-      return await send(to, text, {
+      const result = await send(to, text, {
         ...baseOpts,
       });
+      return attachReplyAppliedMarker(result, baseOpts);
     },
     sendMedia: async ({
       cfg,
@@ -174,6 +176,7 @@ export const telegramOutbound: ChannelOutboundAdapter = {
         mediaReadFile,
         forceDocument: forceDocument ?? false,
       });
+      return attachReplyAppliedMarker(result, baseOpts);
     },
   }),
   sendPayload: async ({
@@ -208,6 +211,6 @@ export const telegramOutbound: ChannelOutboundAdapter = {
         forceDocument: forceDocument ?? false,
       },
     });
-    return attachChannelToResult("telegram", result);
+    return attachReplyAppliedMarker(attachChannelToResult("telegram", result), baseOpts);
   },
 };
