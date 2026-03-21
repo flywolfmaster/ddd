@@ -103,6 +103,12 @@ export function createNativeCommandTestParams(
     dispatchReplyWithBufferedBlockDispatcher: vi.fn(
       async () => dispatchResult,
     ) as TelegramNativeCommandDeps["dispatchReplyWithBufferedBlockDispatcher"],
+    loadWebMedia: vi.fn() as TelegramBotDeps["loadWebMedia"],
+    buildModelsProviderData: vi.fn(async () => ({
+      byProvider: new Map<string, Set<string>>(),
+      providers: [],
+      resolvedDefault: { provider: "openai", model: "gpt-4.1" },
+    })) as TelegramBotDeps["buildModelsProviderData"],
     listSkillCommandsForAgents,
     syncTelegramMenuCommands: vi.fn(({ bot, commandsToRegister }) => {
       if (commandsToRegister.length === 0) {

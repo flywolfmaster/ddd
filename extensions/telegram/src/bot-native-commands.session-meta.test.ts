@@ -186,6 +186,12 @@ function registerAndResolveCommandHandlerBase(params: {
     dispatchReplyWithBufferedBlockDispatcher:
       replyMocks.dispatchReplyWithBufferedBlockDispatcher as TelegramNativeCommandDeps["dispatchReplyWithBufferedBlockDispatcher"],
     getPluginCommandSpecs: vi.fn(() => []),
+    loadWebMedia: vi.fn() as TelegramBotDeps["loadWebMedia"],
+    buildModelsProviderData: vi.fn(async () => ({
+      byProvider: new Map<string, Set<string>>(),
+      providers: [],
+      resolvedDefault: { provider: "openai", model: "gpt-4.1" },
+    })),
     listSkillCommandsForAgents: vi.fn(() => []),
     syncTelegramMenuCommands: vi.fn(),
   };
