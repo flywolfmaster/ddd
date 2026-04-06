@@ -23,6 +23,7 @@ import type { GetReplyOptions, ReplyPayload } from "../types.js";
 import { runPreflightCompactionIfNeeded } from "./agent-runner-memory.js";
 import { resolveRunAuthProfile } from "./agent-runner-utils.js";
 import { resolveFollowupDeliveryPayloads } from "./followup-delivery.js";
+import { applyDeferredMediaUnderstandingToQueuedRun } from "./followup-media.js";
 import { resolveOriginMessageProvider } from "./origin-routing.js";
 import { refreshQueuedFollowupSession, type FollowupRun } from "./queue.js";
 import { createReplyOperation } from "./reply-run-registry.js";
@@ -171,6 +172,7 @@ export function createFollowupRunner(params: {
         activeSessionEntry?.systemPromptReport,
       );
       replyOperation.setPhase("running");
+      await applyDeferredMediaUnderstandingToQueuedRun(queued, { logLabel: "followup" });
       try {
         const fallbackResult = await runWithModelFallback({
           cfg: queued.run.config,
