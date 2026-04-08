@@ -21,6 +21,7 @@ Docs: https://docs.openclaw.ai
 - Android/pairing: clear stale setup-code auth on new QR scans, bootstrap operator and node sessions from fresh pairing, prefer stored device tokens after bootstrap handoff, and pause pairing auto-retry while the app is backgrounded so scan-once Android pairing recovers reliably again. (#63199) Thanks @obviyus.
 - Auto-reply/NO_REPLY: strip glued leading `NO_REPLY` tokens before reply normalization and ACP-visible streaming so silent sentinel text no longer leaks into user-visible replies while preserving substantive `NO_REPLY ...` text. Thanks @frankekn.
 - Gateway/sessions: clear auto-fallback-pinned model overrides on `/reset` and `/new` while still preserving explicit user model selections, including legacy sessions created before override-source tracking existed. (#63155) Thanks @frankekn.
+- Browser/control auth: require authentication on the browser control HTTP server when gateway auth mode is `none` or `trusted-proxy`, auto-generate browser credentials for both modes, persist `none` mode credentials via `gateway.auth.token`, and fail closed in production-like startup paths when no browser auth is available. (#63280) Thanks @pgondhi987.
 
 ## 2026.4.8
 
