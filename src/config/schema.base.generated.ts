@@ -7353,6 +7353,51 @@ export const GENERATED_BASE_CONFIG_SCHEMA: BaseConfigSchemaResponse = {
                     description:
                       "Use Readability to extract main content from HTML (fallbacks to basic HTML cleanup).",
                   },
+                  ssrfPolicy: {
+                    type: "object",
+                    properties: {
+                      allowPrivateNetwork: {
+                        type: "boolean",
+                        title: "Web Fetch Allow Private Network",
+                        description:
+                          "Allows access to private-network address ranges from web fetch requests.",
+                      },
+                      dangerouslyAllowPrivateNetwork: {
+                        type: "boolean",
+                        title: "Web Fetch Dangerously Allow Private Network",
+                        description:
+                          "Allows access to private-network address ranges from web fetch tooling.",
+                      },
+                      allowRfc2544BenchmarkRange: {
+                        type: "boolean",
+                        title: "Web Fetch Allow RFC2544 Benchmark Range",
+                        description:
+                          "Allows access to RFC2544 benchmark IP ranges (198.18.0/15) used for network device testing.",
+                      },
+                      allowedHostnames: {
+                        type: "array",
+                        items: {
+                          type: "string",
+                        },
+                        title: "Web Fetch Allowed Hostnames",
+                        description:
+                          "Explicit hostname allowlist exceptions for SSRF policy checks.",
+                      },
+                      hostnameAllowlist: {
+                        type: "array",
+                        items: {
+                          type: "string",
+                        },
+                        title: "Web Fetch Hostname Allowlist",
+                        description:
+                          "Legacy hostname allowlist field for explicit host exceptions.",
+                      },
+                    },
+                    additionalProperties: false,
+                    title: "Web Fetch SSRF Policy",
+                    description:
+                      "SSRF guardrail settings for web fetch paths that could reach internal hosts.",
+                  },
                   firecrawl: {
                     type: "object",
                     properties: {
@@ -23885,6 +23930,36 @@ export const GENERATED_BASE_CONFIG_SCHEMA: BaseConfigSchemaResponse = {
       help: "Use Readability to extract main content from HTML (fallbacks to basic HTML cleanup).",
       tags: ["tools"],
     },
+    "tools.web.fetch.ssrfPolicy": {
+      label: "Web Fetch SSRF Policy",
+      help: "SSRF guardrail settings for web fetch paths that could reach internal hosts.",
+      tags: ["access", "tools"],
+    },
+    "tools.web.fetch.ssrfPolicy.allowPrivateNetwork": {
+      label: "Web Fetch Allow Private Network",
+      help: "Allows access to private-network address ranges from web fetch requests.",
+      tags: ["access", "tools"],
+    },
+    "tools.web.fetch.ssrfPolicy.dangerouslyAllowPrivateNetwork": {
+      label: "Web Fetch Dangerously Allow Private Network",
+      help: "Allows access to private-network address ranges from web fetch tooling.",
+      tags: ["security", "access", "tools", "advanced"],
+    },
+    "tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange": {
+      label: "Web Fetch Allow RFC2544 Benchmark Range",
+      help: "Allows access to RFC2544 benchmark IP ranges (198.18.0/15) used for network device testing.",
+      tags: ["access", "tools"],
+    },
+    "tools.web.fetch.ssrfPolicy.allowedHostnames": {
+      label: "Web Fetch Allowed Hostnames",
+      help: "Explicit hostname allowlist exceptions for SSRF policy checks.",
+      tags: ["access", "tools"],
+    },
+    "tools.web.fetch.ssrfPolicy.hostnameAllowlist": {
+      label: "Web Fetch Hostname Allowlist",
+      help: "Legacy hostname allowlist field for explicit host exceptions.",
+      tags: ["access", "tools"],
+    },
     "gateway.controlUi.basePath": {
       label: "Control UI Base Path",
       help: "Optional URL prefix where the Control UI is served (e.g. /openclaw).",
@@ -26910,6 +26985,6 @@ export const GENERATED_BASE_CONFIG_SCHEMA: BaseConfigSchemaResponse = {
       tags: ["advanced", "url-secret"],
     },
   },
-  version: "2026.4.9-beta.1",
-  generatedAt: "2026-03-22T21:17:33.302Z",
+  version: "2026.4.9",
+  generatedAt: "2026-04-09T01:08:43Z",
 };
