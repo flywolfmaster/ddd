@@ -1245,6 +1245,13 @@ export async function startGatewayServer(
             connIds,
             { dropIfSlow: true },
           );
+          if (event.reason === "reset" || event.reason === "deleted") {
+            broadcastToConnIds(
+              "socket.drain",
+              { sessionKey: event.sessionKey, reason: event.reason, ts: Date.now() },
+              connIds
+            );
+          }
         });
 
     if (!minimalTestGateway) {
